@@ -1294,7 +1294,6 @@ pub fn get_api_server(api: String, custom: String) -> String {
 }
 
 fn get_api_server_(api: String, custom: String) -> String {
-    return "http://192.168.60.210:8080".to_owned();
     #[cfg(windows)]
     if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
         if !lic.api.is_empty() {
@@ -1305,6 +1304,12 @@ fn get_api_server_(api: String, custom: String) -> String {
         return api.to_owned();
     }
     let s0 = get_custom_rendezvous_server(custom);
+    // 内置默认：ID 服务器是局域网这台时，API 走 Pro 控制台的 https 8443。
+    // 只作默认值：用户在 设置 → 网络 → API 服务器 填了内容的话，
+    // 上面的 `if !api.is_empty()` 已经提前返回，不会被这里覆盖。
+    if s0 == "192.168.60.210" || s0 == "192.168.60.210:21116" {
+        return "https://192.168.60.210:8443".to_owned();
+    }
     if !s0.is_empty() {
         let s = crate::increase_port(&s0, -2);
         if s == s0 {
